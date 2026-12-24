@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>玉帝扶贫局</title>
+<meta name="viewport" content="width=device-width">
+<style>/*{{CSS}}*/</style>
+</head>
+<body>
+<div id="stage" class="booting">
+  <div id="bg"></div>
+
+  <div id="world">
+    <section id="game" class="layer">
+      <div class="brand">玉帝扶贫局</div>
+      <h1 id="headline"></h1>
+      <div id="dots"></div>
+      <div id="grid"></div>
+      <div id="ledger"></div>
+      <div id="tray" class="glass"><div id="trayBox"></div><div id="trayText"><b></b><span></span></div></div>
+    </section>
+
+    <section id="final" class="layer">
+      <div class="brand">玉帝扶贫局</div>
+      <h1>最后两个箱子</h1>
+      <p id="finalSub"></p>
+      <button class="fbox own" id="fOwn"><i></i><em></em><span></span></button>
+      <button class="fbox" id="fOther"><i></i><em></em><span></span></button>
+      <div class="pair" id="finalBtns"><button class="btn" id="bKeep"></button><button class="btn" id="bSwap"></button></div>
+    </section>
+
+    <section id="relief" class="layer">
+      <div class="brand">玉帝扶贫局</div>
+      <p class="who" id="rWho"></p>
+      <div class="amt mid" id="rAmt"><b></b><u>万</u></div>
+      <div id="games"></div>
+      <div class="bar" id="rBar"><i></i></div>
+      <div class="barText"><span id="rGot"></span><span id="rLeft"></span></div>
+      <button class="btn gold wide" id="bFinish">揭晓结果</button>
+    </section>
+  </div>
+
+  <div id="dim"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <section id="setup" class="layer">
+    <h1 id="title">玉帝扶贫局</h1>
+    <p>开箱定目标，三局来脱贫</p>
+    <div id="nickWrap" class="glass"><input id="nick" maxlength="12" placeholder="输入观众昵称" autocomplete="off" spellcheck="false" aria-label="观众昵称"></div>
+    <button class="btn gold wide" id="bStart">开始挑战</button>
+  </section>
+
+  <section id="focus" class="layer">
+    <p id="fLabel"></p>
+    <div class="amt" id="fAmt"><b></b><u>万</u></div>
+    <p id="fSub"></p>
+    <div id="fFoot"><span></span><button class="btn gold" id="bRelief">进入扶贫局</button></div>
+  </section>
+
+  <section id="end" class="layer">
+    <p class="who" id="eWho"></p>
+    <h1 id="eBig"></h1>
+    <div class="bar" id="eBar"><i></i></div>
+    <div id="eFacts"></div>
+    <div class="pair"><button class="btn" id="bHall">看光荣榜</button><button class="btn gold" id="bNext">下一位</button></div>
+  </section>
+
+  <section id="call" class="layer">
+    <div id="card" class="glass">
+      <div id="avatar"><i class="ring"></i><i class="ring"></i><!--{{AVATAR}}--></div>
+      <h2>玉帝来电</h2>
+      <p id="cSub"></p>
+      <div class="amt mid" id="cAmt"><b></b><u>万</u></div>
+      <button class="btn gold wide" id="bAnswer">接听</button>
+      <div class="pair" id="offerBtns"><button class="btn" id="bDeal"><b>换</b><span></span></button><button class="btn" id="bNo"><b>不换</b><span>继续开箱</span></button></div>
+    </div>
+  </section>
+
+  <section id="modals" class="layer">
+    <div class="sheet glass" id="mHall" role="dialog" aria-label="光荣榜">
+      <header><h2>光荣榜</h2><button class="x" data-close aria-label="关闭">×</button></header>
+      <div id="hallList"></div>
+      <footer><span id="hallCount"></span><button class="btn small" id="bClear">清空</button></footer>
+    </div>
+    <div class="sheet glass" id="mSet" role="dialog" aria-label="设置">
+      <header><h2>设置</h2><button class="x" data-close aria-label="关闭">×</button></header>
+      <h3>16 个箱子的金额（万）</h3>
+      <div id="amounts"></div>
+      <p id="amtMsg"></p>
+      <div class="row"><button class="btn small" id="bDefault">恢复默认</button><button class="btn small gold" id="bSaveAmt">保存金额</button></div>
+      <div class="row line"><label for="vol">音量</label><input type="range" id="vol" min="0" max="100"><button class="btn small" id="bMute2"></button></div>
+      <div class="row line"><span>低特效模式<small id="fps"></small></span><button class="btn small" id="bLow"></button></div>
+      <div class="row line"><span>开播前检查</span><button class="btn small" id="bTest2">测试大奖特效</button></div>
+      <p class="keys">空格 下一步　　Z 撤销　　M 静音　　R 重开　　← → 选择</p>
+    </div>
+    <div class="sheet glass" id="mAsk" role="alertdialog" aria-label="确认重开">
+      <h2>重开本局？</h2>
+      <p>当前进度会清除，箱子重新打乱。</p>
+      <div class="pair"><button class="btn" data-close>继续本局</button><button class="btn gold" id="bRestart">重开（再按 R）</button></div>
+    </div>
+  </section>
+
+  <nav id="dock">
+    <button data-do="settings">设置</button><button data-do="hall">光荣榜</button><button data-do="undo">撤销</button><button data-do="mute">静音</button><button data-do="restart">重开</button><button data-do="low">低特效</button><button data-do="test">测试大奖特效</button>
+  </nav>
+  <div id="toast"></div>
+  <div id="legal">免费参与｜金额仅为挑战目标，不发放、不兑换、不保底｜限成年人</div>
+  <div id="boot"><i></i></div>
+</div>
+<script>const ASSETS = /*{{ASSETS}}*/null;</script>
+<script>/*{{JS}}*/</script>
+</body>
+</html>
