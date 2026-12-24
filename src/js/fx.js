@@ -60,7 +60,7 @@ const FX = {
     if (L > .01 && this.lights[i]) {
       const o = this.offc, j = m > .5 ? Math.min(i + 1, this.n - 1) : i, s = this.lights[j]; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 432, 480); if (s) o.drawImage(s.im, s.x * .6, s.y * .6);
       o.globalCompositeOperation = 'multiply'; o.fillStyle = `rgb(${T})`; o.fillRect(0, 0, 432, 480); if (s) { o.globalCompositeOperation = 'destination-in'; o.drawImage(s.im, s.x * .6, s.y * .6); }
-      c.globalCompositeOperation = 'lighter'; c.globalAlpha = clamp(L) * a; c.drawImage(this.off, ox, oy, 720 * k, 800 * k);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = clamp(L) * (1 - .4 * clamp((b.f - .3) / .7)) * a; c.drawImage(this.off, ox, oy, 720 * k, 800 * k);
       const open = clamp((b.f - .12) / .6); if (open > 0) { c.globalAlpha = clamp(L * .75) * open * a; const bw = b.w * 1.5, bh = b.w * 1.45; c.drawImage(this.beam[T], b.x - bw / 2, b.y - 78 * k - bh * .96, bw, bh); }
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
