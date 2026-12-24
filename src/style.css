@@ -124,6 +124,7 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: non
 
 /* 常驻 */
 #legal { position: absolute; left: 0; width: 1080px; top: 1474px; text-align: center; font-size: 30px; line-height: 40px; color: rgba(255,255,255,.72); z-index: 9; pointer-events: none; text-shadow: 0 1px 6px #000; }
+#focus.on ~ #legal { background: linear-gradient(90deg, transparent, rgba(0,0,0,.55) 9% 91%, transparent); }  /* 金币经过时保证声明可读 */
 #dock { position: absolute; left: 0; width: 1080px; top: 1690px; padding: 0 90px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; z-index: 6; transition: opacity .4s; } #dock button { height: 72px; padding: 0 34px; border-radius: 36px; font-size: 28px; background: rgba(40,40,43,.85); border: 1.5px solid var(--line); color: rgba(255,255,255,.8); } #dock button:hover { background: rgba(80,80,84,.9); } #dock button.on { color: var(--gold); border-color: rgba(232,199,122,.5); } .idle #dock { opacity: 0; pointer-events: none; }
 #toast { position: absolute; left: 0; width: 1080px; top: 1546px; text-align: center; font-size: 32px; color: var(--gold); opacity: 0; z-index: 9; pointer-events: none; }
 #boot { position: absolute; inset: 0; background: #000; z-index: 20; display: none; } .booting #boot { display: block; } #boot i { position: absolute; left: 390px; top: 958px; width: 300px; height: 4px; border-radius: 2px; background: var(--gold); transform-origin: 0 0; transform: scaleX(0); }

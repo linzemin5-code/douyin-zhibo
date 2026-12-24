@@ -72,7 +72,7 @@ function drawRelief() {
 }
 function reliefBar(got) {
   const t = S.target, pct = clamp(got / t); $('rBar').firstElementChild.style.transform = `translateX(${(pct - 1) * 100}%)`; $('rGot').innerHTML = `已带出 <b>${Core.fmt(got)}万</b>`;
-  const real = Core.total(S); $('rLeft').innerHTML = Core.reached(S) ? '目标达成' : `还差 <b>${Core.fmt(t - real)}万</b>`; $('bFinish').disabled = !Core.canFinish(S);
+  $('rLeft').innerHTML = got >= t ? '目标达成' : `还差 <b>${Core.fmt(t - got)}万</b>`; $('bFinish').disabled = !Core.canFinish(S);
 }
 function drawEnd() {
   const ok = S.ok, got = Core.total(S); $('end').classList.toggle('ok', ok); $('eWho').textContent = who(); $('eBig').textContent = ok ? '脱贫成功' : '下次再战';
