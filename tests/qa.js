@@ -13,19 +13,19 @@ const num = s => +String(s).replace(/[^\d.]/g, ''), srt = a => [...a].sort((x, y
   const plans = [{ nick: '小明', pick: 7, deal: 1, games: ['60', '.', '45.5'] }, { nick: '小红', pick: 0, swap: false, games: ['10', '20', '30'] }, { nick: '阿强', pick: 15, swap: true, games: ['600'] }];
   for (const [g, pl] of plans.entries()) {
     if (PART && PART !== g + 1) continue;
-    await p.fill('#nick', pl.nick); await p.click('#bStart'); await idle();
+    await p.evaluate(() => { Sound.log = []; }); await p.fill('#nick', pl.nick); await p.click('#bStart'); await idle();
     let s = await st(); assert.deepEqual(srt(s.boxes), DEF, '开局金额'); await p.click(`.cell >> nth=${pl.pick}`); await idle();
     const seen = [], opened = []; let target = null;
     for (let r = 0; r < 4 && target === null; r++) {
       for (let k = 0; k < [5, 4, 3, 2][r]; k++) {
         const c = [...Array(16).keys()].filter(i => i !== pl.pick && !opened.includes(i)), i = c[(g * 5 + k * 3 + r) % c.length];
         await p.click(`.cell >> nth=${i}`); await p.click(`.cell >> nth=${c[(g * 5 + k * 3 + r + 1) % c.length]}`, { force: true }).catch(() => {});   // 连点第二个箱子：应被忽略
-        await idle(); opened.push(i); s = await st(); assert.deepEqual(s.opened, opened, '开箱记录/连点'); seen.push(num(await p.textContent('#fAmt b'))); assert.equal(seen.at(-1), s.boxes[i], '显示金额=箱内金额');
+        await idle(); opened.push(i); s = await st(); assert.deepEqual(s.opened, opened, '开箱记录/连点'); assert.equal(await p.locator('#ledger .k5').count(), 1, '炫彩只有一个'); seen.push(num(await p.textContent('#fAmt b'))); assert.equal(seen.at(-1), s.boxes[i], '显示金额=箱内金额');
         if (s.phase !== 'final') assert.deepEqual(srt((await ledger()).filter(x => x[1]).map(x => x[0])), srt(seen), '侧边变灰');
       }
       if (r < 3) {
         assert.equal((await st()).phase, 'ring'); await p.keyboard.press('Space'); await idle(); const left = DEF.slice(); seen.forEach(v => left.splice(left.indexOf(v), 1));
-        const want = Math.round(+(left.reduce((a, b) => a + b, 0) / left.length * [.5, .7, .9][r]).toFixed(6)), got = num(await p.textContent('#cAmt b')); assert.equal(got, want, '报价');
+        const want = Math.round(+(left.reduce((a, b) => a + b, 0) / left.length * [.5, .7, .9][r]).toFixed(6)), got = num(await p.textContent('#cAmt b')); assert.equal(got, want, '报价'); if (g === 1 && r === 0) { await p.waitForFunction(() => Sound.log.some(x => x[0] === 'v:think'), null, { timeout: 30000 }); const v = await p.evaluate(() => Sound.log.map(x => x[0]).filter(x => x.startsWith('v:') && x !== 'v:hello')); assert.deepEqual(v, ['v:ask1', 'v:high', 'v:still', 'v:think']); assert.equal(await p.evaluate(() => Object.keys(Sound.bank.voices).length), 9); assert.equal(await p.textContent('#bubble'), '想好了没有？机会不等人哦！'); say('报价后催促语音与字幕依次播放 ✓'); }
         say(`第${g + 1}局 第${r + 1}次报价：剩 ${left.length} 箱，合计 ${left.reduce((a, b) => a + b, 0)}万 × ${[50, 70, 90][r]}% → ${want}万，画面 ${got}万 ✓`);
         if (pl.deal === r) { await p.click('#bDeal'); target = got; } else await p.click('#bNo'); await idle();
       }
@@ -51,6 +51,14 @@ const num = s => +String(s).replace(/[^\d.]/g, ''), srt = a => [...a].sort((x, y
   await p.keyboard.press('Escape'); await p.click('#bStart'); await idle(); await p.click('.cell >> nth=3'); await idle(); await p.click('.cell >> nth=9'); await idle(); const a = await st(); await p.reload(); await ready(); assert.deepEqual(await st(), a); say('对局中途刷新，进度恢复 ✓');
   // 改金额
   await p.keyboard.press('KeyR'); await p.keyboard.press('KeyR'); await p.evaluate(() => DO.settings()); await p.fill('#amounts input >> nth=0', 'x'); await p.click('#bSaveAmt'); assert.ok((await p.textContent('#amtMsg')).includes('整数')); await p.fill('#amounts input >> nth=0', '55'); await p.click('#bSaveAmt'); s = await st(); assert.ok(s.boxes.includes(55) && !s.boxes.includes(50) && s.boxes.length === 16); await p.keyboard.press('Escape'); say('设置里改金额：校验、生效 ✓');
+  // 炫彩只属于最高金额那一个箱子；400 万是金色大奖
+  const fin = (own, oth) => p.evaluate(([own, oth]) => { S.boxes = [50, 60, 80, 100, 100, 120, 150, 150, 180, 200, 200, 250, 300, 300, 400, 500]; S.own = own; S.opened = [...Array(16).keys()].filter(i => i !== own && i !== oth); S.round = 3; S.phase = 'final'; render(); doSettle(false); }, [own, oth]);
+  for (const [own, oth, rb] of [[15, 14, true], [14, 15, false]]) { await fin(own, oth); await p.waitForFunction(() => FX.ray > .5, null, { timeout: 30000 }); assert.deepEqual(await p.evaluate(() => [FX.rayRb, $('stage').classList.contains('jp'), FX.coinList.length > 0 || FX.ray > 0]), [rb, rb, true]); await idle(); assert.equal(await p.evaluate(() => FX.box.rb), rb); }
+  await p.evaluate(() => { S = Core.newGame([...Array(13).fill(50), 500, 500, 500]); S.phase = 'open'; S.own = S.boxes.indexOf(50); render(); }); assert.equal(await p.locator('#ledger .k5').count(), 1); await p.evaluate(() => { openModal('mSet'); }); assert.equal(await p.locator('#amounts .top').count(), 1); await p.evaluate(() => { closeModal(); newRound(true); }); say('炫彩大奖全场只有一个，400万为金色大奖 ✓');
+  // 更换背景图、语音开关
+  const png = Buffer.from(await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#0a0'; g.fillRect(0, 0, 300, 200); return c.toDataURL('image/png').split(',')[1]; }), 'base64'), bgv = () => p.evaluate(() => $('stage').style.getPropertyValue('--bg').slice(0, 24)), bg0 = await bgv();
+  await p.setInputFiles('#bgFile', { name: 'a.png', mimeType: 'image/png', buffer: png }); await p.waitForFunction(() => localStorage.getItem('yudi.bg')); const bg1 = await bgv(); assert.notEqual(bg0, bg1); await p.reload(); await ready(); assert.equal(await bgv(), bg1); await p.setInputFiles('#bgFile', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await p.waitForTimeout(200); assert.equal(await bgv(), bg1); await p.evaluate(() => $('bBgReset').click()); assert.equal(await bgv(), bg0); assert.equal(await p.evaluate(() => localStorage.getItem('yudi.bg')), null);
+  await p.evaluate(() => $('bVoice').click()); assert.equal(await p.evaluate(() => { Sound.log = []; Sound.say('ask1'); return Sound.log.length; }), 0); await p.evaluate(() => $('bVoice').click()); say('更换/恢复背景图、坏文件拒绝、刷新后仍在；语音开关 ✓');
   // 测试大奖不影响本局；低特效
   const b0 = await st(); await p.evaluate(() => DO.test()); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => FX.coinList.length > 0)); await idle(); assert.deepEqual(await st(), b0); await p.evaluate(() => DO.low()); assert.equal(await p.evaluate(() => FX.cv.width), 540); say('测试大奖特效不影响本局、低特效模式 ✓');
   assert.deepEqual(errs, []); assert.deepEqual(net, []); say('无脚本报错，无任何网络请求（可离线）✓'); await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); console.log('全部通过');

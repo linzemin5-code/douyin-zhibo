@@ -56,7 +56,10 @@ class SoundBank {
       o.connect(l).connect(e).connect(this.group); o.start(t); o.stop(t + d + .05);
     }
   }
-  play(name, t = this.ctx.currentTime + .01) { SFX[name](this, t); }
+  /* 玉帝语音：离线合成好的 mp3，解码后播放 */
+  async loadVoices(map) { this.voices = {}; await Promise.all(Object.entries(map).map(async ([k, b]) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); this.voices[k] = await this.ctx.decodeAudioData(u.buffer); })); }
+  voice(k, t) { const b = this.voices && this.voices[k]; if (!b) return; const s = this.ctx.createBufferSource(), e = this.ctx.createGain(); s.buffer = b; e.gain.value = .5; s.connect(e).connect(this.group); s.start(t); }
+  play(name, t = this.ctx.currentTime + .01) { if (name.startsWith('v:')) this.voice(name.slice(2), t); else SFX[name](this, t); }
 }
 const N = { D3: 146.83, A3: 220, B3: 246.94, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392, A4: 440, B4: 493.88, D5: 587.33, E5: 659.26, Fs5: 739.99, A5: 880, B5: 987.77, D6: 1174.66, E6: 1318.5, Fs6: 1480, A6: 1760 };
 const SFX = {
@@ -66,6 +69,10 @@ const SFX = {
     s.noise(t, { d: .018, g: .22, f: 3400, q: 2 }); s.noise(t + .07, { d: .03, g: .16, f: 1900, q: 2 }); s.tone(t + .07, 130, { to: 70, d: .14, g: .22 });
     s.noise(t + .1, { d: 1.5, a: .5, g: .035, f: 350, to: 2400, q: .8 }); s.pad(t + .1, [N.D3, N.A3, N.D4], 2, .035);
   },
+  // 蓄力升级：五声音阶逐级上行，级别越高越亮
+  ...Object.fromEntries([N.D4, N.E4, N.A4, N.B4, N.D5, N.A5].map((f, i) => ['c' + i, (s, t) => { s.noise(t, { d: .02, g: .12, f: 3000 + i * 300, q: 2 }); s.tone(t, f / 2, { to: f, d: .3, g: .1, type: 'triangle' }); s.pluck(t, f, .3 + i * .02, .5 + i * .07); s.pluck(t + .05, f * 1.5, .16, .6); if (i > 2) s.bell(t + .03, f * 2, .05, 1.2); if (i === 5) { s.bell(t + .1, N.D6, .08, 2); s.pad(t, [N.D4, N.A4, N.D5], 1.4, .04); } }])),
+  slam(s, t) { s.tone(t, 120, { to: 42, d: .42, g: .5 }); s.noise(t, { d: .07, g: .14, type: 'lowpass', f: 1400 }); },
+  hit(s, t) { s.pluck(t, N.A5, .2, .8); s.bell(t + .02, N.E6, .05, .9); },
   small(s, t) { s.bell(t, N.A5, .11, 1.3); s.bell(t + .14, N.E5, .09, 1.6); },
   mid(s, t) { [N.D5, N.Fs5, N.A5, N.D6].forEach((f, i) => s.pluck(t + i * .075, f, .26)); s.bell(t + .3, N.D6, .1, 2.2); s.pad(t, [N.D4, N.A4], 1.6, .03); },
   ring(s, t) { [[0, N.D5], [.17, N.E5], [.34, N.A5], [.68, N.B5], [.85, N.A5], [1.19, N.E5]].forEach(([d, f]) => { s.pluck(t + d, f, .62, .7); s.bell(t + d, f * 2, .05, .6); }); },
@@ -89,12 +96,13 @@ const SFX = {
   fail(s, t) { s.pluck(t, N.A4, .28); s.pluck(t + .22, N.B4, .24); s.pluck(t + .5, N.D5, .28); s.bell(t + .5, N.D5, .08, 2.4); s.pad(t, [N.D4, N.A4], 2.4, .03); },
 };
 const Sound = {
-  bank: null, vol: .7, muted: false, log: null,   // log：录演示视频时记录 [音效名, 时间]
+  bank: null, voice: true, vol: .7, muted: false, log: null,   // log：录演示视频时记录 [音效名, 时间]
   unlock() {
-    if (!this.bank) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { const c = new C(); this.bank = new SoundBank(c, c.destination); this.apply(); } catch (e) { return; } }
+    if (!this.bank) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { const c = new C(); this.bank = new SoundBank(c, c.destination); this.bank.loadVoices(ASSETS.voice).catch(() => {}); this.apply(); } catch (e) { return; } }
     if (this.bank.ctx.state === 'suspended') this.bank.ctx.resume().catch(() => {});
   },
   apply() { if (this.bank) this.bank.master.gain.setTargetAtTime(this.muted ? 0 : this.vol * 3.1, this.bank.ctx.currentTime, .02); },
   play(name) { if (this.log) this.log.push([name, performance.now()]); this.unlock(); if (this.bank && this.bank.ctx.state !== 'closed') this.bank.play(name); },
+  say(k) { if (this.voice) this.play('v:' + k); },
   stop() { if (this.log) this.log.push(['stop', performance.now()]); if (this.bank) this.bank.stopAll(); },
 };

@@ -27,6 +27,11 @@ const Core = (() => {
   const other = s => unopened(s).find(i => i !== s.own);
   const tier = v => v <= SMALL_MAX ? 'small' : v >= JACKPOT_MIN ? 'jackpot' : 'mid';
 
+  const RANK_MAX = [80, 120, 180, 250];                               // 奖池颜色分级：灰、绿、蓝、紫，再往上是金
+  const rank = v => { const i = RANK_MAX.findIndex(m => v <= m); return i < 0 ? 4 : i; };
+  const topBox = s => s.boxes.indexOf(Math.max(...s.boxes));          // 炫彩大奖：全场只有一个箱子（金额并列时也只算一个）
+  const rankAt = (s, i) => i === topBox(s) ? 5 : rank(s.boxes[i]);
+
   // 报价 = 未开金额（含自己的箱子）平均数 × 比例，四舍五入到万；全程整数运算，避免浮点误差
   function offerFor(s) {
     const u = unopened(s), sum = u.reduce((a, i) => a + s.boxes[i], 0), den = u.length * 100;
@@ -64,6 +69,6 @@ const Core = (() => {
     if (t === '') return null;
     return /^\d{1,6}(\.\d{0,2})?$/.test(t) ? Number(t) : NaN;
   }
-  return { DEFAULT_AMOUNTS, ROUNDS, OFFER_PCT, newGame, clone, act, leftInRound, openedInRound, unopened, other, tier, offerFor, total, reached, canFinish, fmt, parseWan };
+  return { DEFAULT_AMOUNTS, ROUNDS, OFFER_PCT, newGame, clone, act, leftInRound, openedInRound, unopened, other, tier, rank, topBox, rankAt, offerFor, total, reached, canFinish, fmt, parseWan };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

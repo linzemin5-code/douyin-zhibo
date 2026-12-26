@@ -36,3 +36,9 @@ test('带出累计无浮点误差、边界达标', () => {
   assert.ok(C.reached(s)); s.target = 100; s.games = [33.33, 33.33, 33.33]; assert.ok(!C.reached(s)); assert.ok(C.canFinish(s)); C.act.finish(s); assert.equal(s.ok, false);
   assert.equal(C.parseWan('１２．５'), 12.5); assert.equal(C.parseWan(''), null); assert.ok(Number.isNaN(C.parseWan('-3'))); assert.ok(Number.isNaN(C.parseWan('1e3')));
 });
+test('奖池颜色分级：炫彩只有一个箱子，且是最高金额', () => {
+  assert.deepEqual([1, 80, 81, 120, 121, 180, 181, 250, 251, 400, 99999].map(C.rank), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4]);
+  for (const list of [C.DEFAULT_AMOUNTS, Array(16).fill(100), [...Array(13).fill(50), 500, 500, 500]]) for (let g = 0; g < 200; g++) {
+    const s = C.newGame(list), r = s.boxes.map((_, i) => C.rankAt(s, i)); assert.equal(r.filter(x => x === 5).length, 1); assert.equal(s.boxes[r.indexOf(5)], Math.max(...list));
+  }
+});
