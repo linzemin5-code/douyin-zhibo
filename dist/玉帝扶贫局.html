@@ -112,7 +112,7 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: non
 #card { left: 90px; top: 392px; width: 900px; height: 1010px; border-radius: 64px; border-color: rgba(255,214,130,.45); background: radial-gradient(70% 46% at 50% 8%, rgba(255,190,84,.34), transparent), linear-gradient(165deg, rgba(74,48,96,.82), rgba(22,14,42,.9)); }
 #card > * { position: absolute; }
 #avatar { left: 235px; top: -128px; width: 430px; height: 430px; transform-origin: 50% 0; } #logo { position: absolute; width: 100%; height: 100%; will-change: transform; } #avatar .ring { position: absolute; left: 89px; top: 11px; width: 242px; height: 242px; border-radius: 50%; border: 5px solid #FFD36E; opacity: 0; }
-#bubble { left: 560px; top: 16px; max-width: 420px; padding: 20px 34px; border-radius: 38px 38px 38px 8px; font-size: 42px; line-height: 1.25; font-weight: 900; color: #2a1600; background: linear-gradient(180deg, #FFF6D8, #FFD67C); box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 34px rgba(255,204,100,.45); transform-origin: 0 100%; opacity: 0; z-index: 2; }
+#bubble { left: 580px; bottom: 896px; white-space: pre; padding: 20px 34px; border-radius: 38px 38px 38px 8px; font-size: 40px; line-height: 1.25; font-weight: 900; color: #2a1600; background: linear-gradient(180deg, #FFF6D8, #FFD67C); box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 34px rgba(255,204,100,.45); transform-origin: 0 100%; opacity: 0; z-index: 2; }
 #card h2 { width: 100%; text-align: center; top: 316px; font-size: 64px; } #cSub { width: 100%; text-align: center; top: 404px; font-size: 38px; color: var(--t2); }
 #avatar, #card h2, #cSub { transition: transform .5s cubic-bezier(.3,1.2,.4,1); } #card.ringing #avatar { transform: scale(1.38); } #card.ringing h2, #card.ringing #cSub { transform: translateY(186px); }
 #cAmt { width: 900px; top: 500px; font-size: 220px; }
@@ -759,7 +759,7 @@ function drawGameAfter(i, v, r) { drawGame(); $('grid').classList.remove('live')
 /* 玉帝来电 */
 const SAY = { hello: ['玉帝来电啦！', 1.9], ask1: ['换不换？', 1.4], ask2: ['这个数，换不换？', 2], last: ['最后一次报价了，换不换？', 3.5], high: ['快换吧，很高了！', 2], still: ['这还不换？', 1.6], think: ['想好了没有？机会不等人哦！', 3.8], no: ['有胆量！继续开！', 2], yes: ['好！就这么定了！', 2] };
 const NUDGE = [[5000, 'high'], [11000, 'still'], [18000, 'think'], [30000, 'ask1']]; let talk = null;      // 报价后迟迟不选，玉帝会催
-function say(k) { const [t, d] = SAY[k]; talk = { t0: Anim.now, ms: d * 1000 }; Sound.say(k); $('bubble').textContent = t; }
+function say(k) { const [t, d] = SAY[k]; talk = { t0: Anim.now, ms: d * 1000 }; Sound.say(k); $('bubble').textContent = t.replace(/([，？！])(?=.)/, '$1\n'); }
 function talkTick() {                         // 字幕气泡：独立于流程动画，换画面也不会被掐断
   if (!talk) return; const q = Anim.now - talk.t0, end = talk.ms + 700; tf($('bubble'), 0, 0, .7 + .3 * Ease.spring(clamp(q / 420)), Math.min(clamp(q / 140), clamp((end - q) / 260))); if (q >= end) talk = null;
 }

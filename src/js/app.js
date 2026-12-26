@@ -156,7 +156,7 @@ function drawGameAfter(i, v, r) { drawGame(); $('grid').classList.remove('live')
 /* 玉帝来电 */
 const SAY = { hello: ['玉帝来电啦！', 1.9], ask1: ['换不换？', 1.4], ask2: ['这个数，换不换？', 2], last: ['最后一次报价了，换不换？', 3.5], high: ['快换吧，很高了！', 2], still: ['这还不换？', 1.6], think: ['想好了没有？机会不等人哦！', 3.8], no: ['有胆量！继续开！', 2], yes: ['好！就这么定了！', 2] };
 const NUDGE = [[5000, 'high'], [11000, 'still'], [18000, 'think'], [30000, 'ask1']]; let talk = null;      // 报价后迟迟不选，玉帝会催
-function say(k) { const [t, d] = SAY[k]; talk = { t0: Anim.now, ms: d * 1000 }; Sound.say(k); $('bubble').textContent = t; }
+function say(k) { const [t, d] = SAY[k]; talk = { t0: Anim.now, ms: d * 1000 }; Sound.say(k); $('bubble').textContent = t.replace(/([，？！])(?=.)/, '$1\n'); }
 function talkTick() {                         // 字幕气泡：独立于流程动画，换画面也不会被掐断
   if (!talk) return; const q = Anim.now - talk.t0, end = talk.ms + 700; tf($('bubble'), 0, 0, .7 + .3 * Ease.spring(clamp(q / 420)), Math.min(clamp(q / 140), clamp((end - q) / 260))); if (q >= end) talk = null;
 }
